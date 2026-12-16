@@ -1,0 +1,52 @@
+name: Release Windows Server Package
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build frontend
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Run Go tests and build binary
+        shell: pwsh
+        run: |
+          go vet ./...
+          go test ./...
+          go build -trimpath -ldflags="-s -w" -o lis-iqc.exe ./cmd/lis-iqc
+
+      - name: Package release zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path release\LIS-IQC-Windows-Server -Force | Out-Null
+          Copy-Item lis-iqc.exe, 服务器管理.bat, DEPLOY_WINDOWS_SERVER.md -Destination release\LIS-IQC-Windows-Server
+          Compress-Archive -Path release\LIS-IQC-Windows-Server\* -DestinationPath release\LIS-IQC-Windows-Server.zip -CompressionLevel Optimal -Force
+
+      - name: Upload GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/LIS-IQC-Windows-Server.zip
+          generate_release_notes: true

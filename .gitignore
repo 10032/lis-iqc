@@ -1,0 +1,21 @@
+# 数据库与运行期数据（严禁提交）
+*.db
+*.db-shm
+*.db-wal
+backups/
+*.log
+
+# 编译产物与发布包（通过 GitHub Releases 分发）
+*.exe
+release/
+
+# 前端依赖与构建输出（内嵌 dist 由 CI 或本地构建生成）
+web/node_modules/
+web/dist/
+
+# 编辑器与环境变量
+.env
+.env.*
+.vscode/
+.idea/
+*.swp
