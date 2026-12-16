@@ -2,7 +2,7 @@
 
 # 🩺 LIS-IQC
 
-**临床检验科室内质控（IQC）系统 · Windows Server 单机集中部署版**
+**临床检验科室内质控（IQC）系统 · 支持 Windows 与 Linux 集中部署**
 
 [![Release](https://img.shields.io/github/v/release/10032/lis-iqc?style=flat-square&color=111827)](https://github.com/10032/lis-iqc/releases)
 [![Downloads](https://img.shields.io/github/downloads/10032/lis-iqc/total?style=flat-square&color=2563EB)](https://github.com/10032/lis-iqc/releases)
@@ -13,6 +13,7 @@
 [![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
 [![Frontend](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?style=flat-square&logo=react&logoColor=111827)](https://react.dev/)
 [![Storage](https://img.shields.io/badge/SQLite-WAL%20单库单文件-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://sqlite.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20(amd64%2Farm64)-475569?style=flat-square)](https://github.com/10032/lis-iqc/releases)
 [![License](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 
 [English](README.md) · **简体中文**
@@ -63,11 +64,21 @@ flowchart LR
 
 ---
 
-## 🚀 快速上线（Windows Server）
+## 🚀 快速上线（Windows & Linux）
 
+### Windows Server
 1. **下载发布包**：前往 [Releases](https://github.com/10032/lis-iqc/releases/latest) 下载 `LIS-IQC-Windows-Server.zip`（约 9.4 MB），解压至服务器固定目录（如 `D:\LIS-IQC\`）。
 2. **一键注册服务**：右键以管理员身份运行 `服务器管理.bat`，输入 `1` 自动完成服务安装、开机自启配置与防火墙 `18080` 端口放行。
 3. **全科访问**：在同内网工作站浏览器打开 `http://服务器IP:18080` 即可使用。
+
+### Linux 服务器（`amd64` / `arm64`，含国产化平台）
+```bash
+mkdir -p /opt/lis-iqc
+tar -xzf LIS-IQC-Linux-amd64.tar.gz -C /opt/lis-iqc
+cd /opt/lis-iqc && chmod +x lis-iqc server-linux.sh
+sudo ./server-linux.sh install
+```
+更多 `systemd` 服务管理与 HTTPS 配置详见 [DEPLOY_LINUX_SERVER.md](DEPLOY_LINUX_SERVER.md)。
 
 <details>
 <summary>⚙️ 命令行启动参数与服务管理指令</summary>
@@ -126,7 +137,9 @@ flowchart LR
 ├── web/                   # React 19 + TypeScript + Vite + Tailwind + ECharts 前端
 ├── embed.go               # 将 web/dist 静态资源内嵌至 Go 二进制
 ├── 服务器管理.bat           # Windows Server 一键运维脚本
-└── DEPLOY_WINDOWS_SERVER.md
+├── server-linux.sh        # Linux systemd 一键运维脚本
+├── DEPLOY_WINDOWS_SERVER.md
+└── DEPLOY_LINUX_SERVER.md
 ```
 
 ---

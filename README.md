@@ -2,7 +2,7 @@
 
 # 🩺 LIS-IQC
 
-**Clinical Laboratory Internal Quality Control (IQC) System for Windows Server**
+**Clinical Laboratory Internal Quality Control (IQC) System · Windows & Linux**
 
 [![Release](https://img.shields.io/github/v/release/10032/lis-iqc?style=flat-square&color=111827)](https://github.com/10032/lis-iqc/releases)
 [![Downloads](https://img.shields.io/github/downloads/10032/lis-iqc/total?style=flat-square&color=2563EB)](https://github.com/10032/lis-iqc/releases)
@@ -13,6 +13,7 @@
 [![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
 [![Frontend](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?style=flat-square&logo=react&logoColor=111827)](https://react.dev/)
 [![Storage](https://img.shields.io/badge/SQLite-WAL%20Single%20File-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://sqlite.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20(amd64%2Farm64)-475569?style=flat-square)](https://github.com/10032/lis-iqc/releases)
 [![License](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 
 **English** · [简体中文](README.zh-CN.md)
@@ -63,11 +64,21 @@ flowchart LR
 
 ---
 
-## 🚀 Quick Start (Windows Server)
+## 🚀 Quick Start (Windows & Linux)
 
+### Windows Server
 1. **Download** [`LIS-IQC-Windows-Server.zip`](https://github.com/10032/lis-iqc/releases/latest) (~9.4 MB) and extract to a permanent folder (e.g., `D:\LIS-IQC\`).
 2. **Install Service**: Right-click `服务器管理.bat` → **Run as administrator**, enter `1` to register the Windows Service, allow TCP `18080` through Windows Firewall, and start immediately.
 3. **Access**: Open `http://<server-ip>:18080` from any department workstation.
+
+### Linux Server (`amd64` / `arm64`)
+```bash
+mkdir -p /opt/lis-iqc
+tar -xzf LIS-IQC-Linux-amd64.tar.gz -C /opt/lis-iqc
+cd /opt/lis-iqc && chmod +x lis-iqc server-linux.sh
+sudo ./server-linux.sh install
+```
+See [DEPLOY_LINUX_SERVER.md](DEPLOY_LINUX_SERVER.md) for systemd management, firewall, and TLS details.
 
 <details>
 <summary>⚙️ CLI Flags & Service Commands</summary>
@@ -127,7 +138,9 @@ flowchart LR
 ├── web/                   # React 19 + TypeScript + Vite + Tailwind + ECharts UI
 ├── embed.go               # Embeds web/dist into the Go binary
 ├── 服务器管理.bat           # Windows Server one-click service manager
-└── DEPLOY_WINDOWS_SERVER.md
+├── server-linux.sh        # Linux systemd one-click service manager
+├── DEPLOY_WINDOWS_SERVER.md
+└── DEPLOY_LINUX_SERVER.md
 ```
 
 ---

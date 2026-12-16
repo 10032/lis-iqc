@@ -1,4 +1,4 @@
-name: Release Windows Server Package
+name: Release Multi-Platform Packages
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
+  build-release:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,22 +31,38 @@ jobs:
           npm test
           npm run build
 
-      - name: Run Go tests and build binary
+      - name: Run Go tests
         shell: pwsh
         run: |
           go vet ./...
           go test ./...
-          go build -trimpath -ldflags="-s -w" -o lis-iqc.exe ./cmd/lis-iqc
 
-      - name: Package release zip
+      - name: Build and package Windows (amd64)
         shell: pwsh
         run: |
+          go build -trimpath -ldflags="-s -w" -o lis-iqc.exe ./cmd/lis-iqc
           New-Item -ItemType Directory -Path release\LIS-IQC-Windows-Server -Force | Out-Null
           Copy-Item lis-iqc.exe, 服务器管理.bat, DEPLOY_WINDOWS_SERVER.md -Destination release\LIS-IQC-Windows-Server
           Compress-Archive -Path release\LIS-IQC-Windows-Server\* -DestinationPath release\LIS-IQC-Windows-Server.zip -CompressionLevel Optimal -Force
 
+      - name: Build and package Linux (amd64 & arm64)
+        shell: pwsh
+        run: |
+          foreach ($arch in @("amd64", "arm64")) {
+            $env:GOOS = "linux"
+            $env:GOARCH = $arch
+            $stage = "release\linux-$arch"
+            New-Item -ItemType Directory -Path $stage -Force | Out-Null
+            go build -trimpath -ldflags="-s -w" -o "$stage\lis-iqc" ./cmd/lis-iqc
+            Copy-Item server-linux.sh, DEPLOY_LINUX_SERVER.md -Destination $stage
+            tar -czf "release\LIS-IQC-Linux-$arch.tar.gz" -C $stage lis-iqc server-linux.sh DEPLOY_LINUX_SERVER.md
+          }
+
       - name: Upload GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release/LIS-IQC-Windows-Server.zip
+          files: |
+            release/LIS-IQC-Windows-Server.zip
+            release/LIS-IQC-Linux-amd64.tar.gz
+            release/LIS-IQC-Linux-arm64.tar.gz
           generate_release_notes: true

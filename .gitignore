@@ -7,6 +7,7 @@ backups/
 
 # 编译产物与发布包（通过 GitHub Releases 分发）
 *.exe
+/lis-iqc
 release/
 
 # 前端依赖与构建输出（内嵌 dist 由 CI 或本地构建生成）
