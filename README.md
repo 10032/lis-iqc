@@ -1,31 +1,82 @@
-# LIS-IQC — Clinical Laboratory Internal Quality Control System
+<div align="center">
 
-English | [简体中文](README.zh-CN.md)
+# 🩺 LIS-IQC
 
-A self-contained, single-binary **Internal Quality Control (IQC)** system built for hospital clinical laboratories on **Windows Server**. Ships with an embedded React UI, SQLite WAL single-file storage, REST API (`/api/v1`, `/api/v2`), and MCP server.
+**Clinical Laboratory Internal Quality Control System for Windows Server**
 
-## Key Features
+[![Release](https://img.shields.io/github/v/release/10032/lis-iqc?style=flat-square&color=111827)](https://github.com/10032/lis-iqc/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/10032/lis-iqc/release.yml?style=flat-square&label=CI%20Build)](https://github.com/10032/lis-iqc/actions)
+[![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
+[![Frontend](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?style=flat-square&logo=react&logoColor=111827)](https://react.dev/)
+[![Storage](https://img.shields.io/badge/SQLite-WAL%20Single%20File-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://sqlite.org/)
+[![License](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 
-- **Comprehensive Data Types**: Quantitative, Qualitative/Semi-quantitative (`qualitative`), S/CO ratio with Cutoff (`sco_cutoff`), and PCR Ct with `Undetected` support (`pcr_ct`).
-- **Real-time QC Evaluation & Charts**: Westgard multi-rule engine, Levey-Jennings charts, Youden two-level plots, Risk-based QC design, and lot-to-lot parallel comparison.
-- **Out-of-Control CAPA & ISO 15189 Compliance**: Root-cause/corrective-action tracking with file attachments (≤5 MB), automatic expanded measurement uncertainty ($U = 2\cdot u_c$), monthly report snapshots, and automatic operator/reviewer e-signature stamping on A4 printouts.
-- **Workstation Operator Auth**: Operator selection + personal PIN login (12-hour shift session), employee deactivation preserving historical print signatures, and last-operator anti-lockout guard.
-- **Zero-Dependency Deployment**: Single Go binary (`lis-iqc.exe`) with native Windows Service installer, daily 02:00 automatic backups, 10 MB rotating logs, and optional TLS.
-- **Bilingual UI**: Switch seamlessly between **简体中文** and **English** in **System Settings**.
+**English** · [简体中文](README.zh-CN.md)
 
-## Quick Start (Windows Server)
+*Zero-dependency single executable · Westgard Multi-Rule Engine · ISO 15189 Audit & E-Signature Ready*
 
-1. Download `LIS-IQC-Windows-Server.zip` from [Releases](../../releases) and extract it to a fixed directory (e.g. `D:\LIS-IQC\`).
-2. Right-click `服务器管理.bat` → **Run as administrator**, then choose `1` to install and start the Windows service (automatically opens firewall port `18080`).
-3. Open `http://<server-ip>:18080` in a workstation browser.
-   - **Default Settings Password**: `123456`
-   - **Default Advanced Settings Password**: `admin888` *(Change both before production use and configure personal PINs for laboratory staff.)*
+</div>
 
-See [DEPLOY_WINDOWS_SERVER.md](DEPLOY_WINDOWS_SERVER.md) for service management, TLS, and backup details.
+---
 
-## Build from Source
+## ✨ Highlights
 
-Prerequisites: Go `1.27+`, Node.js `22+` (`npm` or `pnpm`).
+| Module | Capabilities |
+| :--- | :--- |
+| **🧪 Multi-Type QC** | Quantitative, Qualitative / Semi-quantitative (`qualitative`), S/CO ratio with Cutoff (`sco_cutoff`), and PCR Ct with `Undetected` (`pcr_ct`) |
+| **📈 Analytics & Charts** | Real-time Westgard multi-rule evaluation, Levey-Jennings charts, Youden two-level plots, Risk-based QC design, and lot-to-lot parallel comparison |
+| **🛡️ ISO 15189 CAPA** | Out-of-control root cause & corrective action workflow, file attachments (≤ 5 MB in DB), expanded MU ($U = 2\cdot u_c$), monthly report lock & ZIP audit package |
+| **✍️ Workstation & Sign-off** | Operator + personal PIN login (12h shift session), staff deactivation preserving historical printouts, auto background-removed e-signature stamping on A4 reports |
+| **🔌 Open API & MCP** | Versioned REST API (`/api/v1`, `/api/v2` with OpenAPI 3.1 docs) and native `/mcp` endpoint with scoped API Keys |
+| **🚀 Server Operations** | Single `lis-iqc.exe` binary, native Windows Service installer (`服务器管理.bat`), daily 02:00 backups, 10 MB rotating logs, optional TLS, and **中文 / EN** UI |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    W["🖥️ Lab Workstations<br/>(Browser · Bilingual UI)"] -->|HTTP / HTTPS :18080| S
+    A["🤖 LIS / AI Clients<br/>(REST v2 · MCP)"] -->|Bearer API Key| S
+
+    subgraph S["lis-iqc.exe (Single Binary)"]
+        direction TB
+        UI["Embedded React + ECharts"]
+        ENG["Westgard · Risk QC · MU · Report Engine"]
+        SVC["Windows Service · Daily 02:00 Backup"]
+    end
+
+    S -->|WAL Mode| DB[("🗄️ lis-iqc.db<br/>(Data + Attachments + Signatures)")]
+```
+
+---
+
+## 🚀 Quick Start (Windows Server)
+
+> Deploy in **3 steps** — no Go, Node.js, or database server installation required.
+
+1. **Download** [`LIS-IQC-Windows-Server.zip`](https://github.com/10032/lis-iqc/releases/latest) from Releases and extract to a fixed folder (e.g., `D:\LIS-IQC\`).
+2. **Install Service**: Right-click `服务器管理.bat` → **Run as administrator**, enter `1` to register the Windows Service, open firewall port `18080`, and start immediately.
+3. **Open Browser**: Visit `http://<server-ip>:18080` from any workstation in the hospital intranet.
+
+<details>
+<summary>🔐 Default Credentials & First-Time Setup Checklist</summary>
+
+| Item | Default Value | Where to Change |
+| :--- | :--- | :--- |
+| **System Settings Password** | `123456` | `System Settings` → `5. Advanced Settings` |
+| **Advanced Settings Password** | `admin888` | `System Settings` → `5. Advanced Settings` |
+| **Workstation Operator PIN** | *(Empty on first boot)* | `System Settings` → `3. Operators` |
+
+> **Production Recommendation**: Change both admin passwords immediately after deployment, add your laboratory technicians and reviewers with personal PINs, and upload handwritten e-signatures for A4 monthly reports.
+
+</details>
+
+---
+
+## 🛠️ Build from Source
+
+Prerequisites: **Go 1.27+**, **Node.js 22+** (`npm` or `pnpm`).
 
 ```powershell
 # 1. Build embedded frontend assets
@@ -34,10 +85,16 @@ npm ci
 npm run build
 cd ..
 
-# 2. Build stripped Windows executable
+# 2. Run checks and compile stripped Windows binary
+go vet ./...
+go test ./...
 go build -trimpath -ldflags="-s -w" -o lis-iqc.exe ./cmd/lis-iqc
 ```
 
-## License
+See [DEPLOY_WINDOWS_SERVER.md](DEPLOY_WINDOWS_SERVER.md) for CLI flags (`-addr`, `-db`, `-tls-cert`, `-tls-key`, `-service`) and backup restoration.
 
-[MIT](LICENSE)
+---
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).

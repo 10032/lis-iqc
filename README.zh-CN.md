@@ -1,43 +1,100 @@
-# LIS-IQC 临床检验科室内质控系统
+<div align="center">
 
-[English](README.md) | 简体中文
+# 🩺 LIS-IQC
 
-面向医院检验科 **Windows Server 集中部署** 的单机单库室内质控（IQC）系统，内置 Web 端与 REST/MCP 接口，开箱即用。
+**临床检验科室内质控系统（Windows Server 集中部署版）**
 
-## 核心特性
+[![Release](https://img.shields.io/github/v/release/10032/lis-iqc?style=flat-square&color=111827)](https://github.com/10032/lis-iqc/releases)
+[![Build](https://img.shields.io/github/actions/workflow/status/10032/lis-iqc/release.yml?style=flat-square&label=CI%20Build)](https://github.com/10032/lis-iqc/actions)
+[![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/)
+[![Frontend](https://img.shields.io/badge/React-19%20%2B%20TypeScript-61DAFB?style=flat-square&logo=react&logoColor=111827)](https://react.dev/)
+[![Storage](https://img.shields.io/badge/SQLite-WAL%20单库单文件-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://sqlite.org/)
+[![License](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
 
-- **多数据类型支持**：定量检测、定性/半定量（`qualitative`）、S/CO 比值含 Cutoff（`sco_cutoff`）、PCR Ct 值含 `Undetected`（`pcr_ct`）。
-- **实时质控判读与图表**：Westgard 多规则自动判读、Levey-Jennings 质控图、Youden 双水平图、风险 QC 与批号平行比对。
-- **失控闭环与 ISO 15189 合规**：失控原因/纠正措施/附件留痕（≤5MB）、扩展测量不确定度（$U = 2\cdot u_c$）自动评定、月报快照锁定、操作员/审核组长电子签名自动代入 A4 打印。
-- **工作站人员门禁**：选人 + 个人 PIN 登录（12 小时班次会话）、停用离职保留历史签名、防全员误删死锁兜底。
-- **单机零依赖运维**：Go + 内嵌 React 前端 + SQLite WAL 单库，支持 Windows 原生服务一键安装、每日 02:00 自动备份、10MB 日志轮转与可选 HTTPS。
-- **中英文双语界面**：支持在「系统设置」及登录页一键切换 **简体中文 / English**。
+[English](README.md) · **简体中文**
 
-## 快速部署（推荐：下载 Release 压缩包）
+*单文件零依赖部署 · Westgard 多规则实时判读 · ISO 15189 闭环与电子签名打印*
 
-1. 前往 [Releases](../../releases) 下载 `LIS-IQC-Windows-Server.zip` 并解压到服务器目录（如 `D:\LIS-IQC\`）。
-2. 右键以管理员身份运行 `服务器管理.bat`，选择 `1` 一键安装并启动 Windows 服务（自动放行 `18080` 端口）。
-3. 浏览器访问 `http://服务器IP:18080`。
-   - **默认系统设置密码**：`123456`
-   - **默认高级参数密码**：`admin888`（上线前请务必在系统设置中修改，并为科室人员设置个人 PIN）。
+</div>
 
-详细说明见 [DEPLOY_WINDOWS_SERVER.md](DEPLOY_WINDOWS_SERVER.md)。
+---
 
-## 从源码构建
+## ✨ 核心特性
 
-环境要求：Go `1.27+`、Node.js `22+`（`npm` 或 `pnpm`）。
+| 功能模块 | 核心能力 |
+| :--- | :--- |
+| **🧪 多质控数据类型** | 定量检测、定性/半定量（`qualitative`）、S/CO 比值含 Cutoff（`sco_cutoff`）、PCR Ct 值含 `Undetected`（`pcr_ct`） |
+| **📈 智能判读与图表** | Westgard 多规则实时判读、Levey-Jennings 质控图、Youden 双水平图、风险 QC 设计、同批号/换批平行比对 |
+| **🛡️ ISO 15189 合规** | 失控原因与纠正措施闭环、单据附件留痕（≤ 5 MB 随库备份）、扩展测量不确定度（$U = 2\cdot u_c$）、月报锁定与迎检归档包 |
+| **✍️ 人员门禁与手签** | 选人 + 个人 PIN 登录（12 小时班次会话）、离职停用保留历史签名、上传签名自动去白底并在 A4 月报自动代入 |
+| **🔌 开放 API 与 MCP** | 版本化 REST 接口（`/api/v1`、`/api/v2` 含 OpenAPI 3.1 文档）及原生 `/mcp` 接口，支持分权 API Key 管理 |
+| **🚀 极简服务器运维** | 单文件 `lis-iqc.exe`、Windows 原生服务一键安装（`服务器管理.bat`）、每日 02:00 自动备份、10 MB 轮转日志与 **中文 / English** 双语界面 |
+
+---
+
+## 🏗️ 系统架构
+
+```mermaid
+flowchart LR
+    W["🖥️ 检验科工作站<br/>(浏览器 · 中英双语)"] -->|HTTP / HTTPS :18080| S
+    A["🤖 仪器 / LIS / AI<br/>(REST v2 · MCP)"] -->|Bearer API Key| S
+
+    subgraph S["lis-iqc.exe（单可执行文件）"]
+        direction TB
+        UI["内嵌 React + ECharts 前端"]
+        ENG["Westgard · 风险 QC · MU · 月报引擎"]
+        SVC["Windows 服务 · 每日 02:00 自动备份"]
+    end
+
+    S -->|WAL 模式| DB[("🗄️ lis-iqc.db<br/>（质控数据 + 附件 + 电子签名）")]
+```
+
+---
+
+## 🚀 快速上线（Windows Server）
+
+> **3 步完成部署** —— 无需安装 Go、Node.js 或独立数据库软件。
+
+1. **下载发布包**：前往 [Releases](https://github.com/10032/lis-iqc/releases/latest) 下载 `LIS-IQC-Windows-Server.zip`，解压至服务器固定目录（如 `D:\LIS-IQC\`）。
+2. **一键注册服务**：右键以管理员身份运行 `服务器管理.bat`，输入 `1` 自动完成服务注册、防火墙 `18080` 端口放行与启动。
+3. **工作站访问**：同内网科室电脑浏览器访问 `http://服务器IP:18080`。
+
+<details>
+<summary>🔐 默认口令与上线安全检查清单</summary>
+
+| 配置项 | 初始默认值 | 修改位置 |
+| :--- | :--- | :--- |
+| **系统设置密码** | `123456` | `系统设置` → `5. 高级参数设置` |
+| **高级参数密码** | `admin888` | `系统设置` → `5. 高级参数设置` |
+| **工作站人员 PIN** | *（初始为空，可直接登录）* | `系统设置` → `3. 人员管理` |
+
+> **上线建议**：部署后请第一时间修改上述两个管理密码，为检验员与审核组长配置个人 PIN 码并上传手写电子签名。
+
+</details>
+
+---
+
+## 🛠️ 从源码构建
+
+环境要求：**Go 1.27+**、**Node.js 22+**（`npm` 或 `pnpm`）。
 
 ```powershell
-# 1. 构建前端静态资源（将嵌入 Go 二进制）
+# 1. 构建内嵌前端静态资源
 cd web
 npm ci
 npm run build
 cd ..
 
-# 2. 编译瘦身版 Windows 可执行文件
+# 2. 静态检查、测试并编译瘦身版可执行文件
+go vet ./...
+go test ./...
 go build -trimpath -ldflags="-s -w" -o lis-iqc.exe ./cmd/lis-iqc
 ```
 
-## 开源协议
+更多命令行参数（`-addr`、`-db`、`-tls-cert`、`-tls-key`、`-service`）与备份恢复说明详见 [DEPLOY_WINDOWS_SERVER.md](DEPLOY_WINDOWS_SERVER.md)。
 
-[MIT](LICENSE)
+---
+
+## 📄 开源协议
+
+基于 [MIT License](LICENSE) 开源。
