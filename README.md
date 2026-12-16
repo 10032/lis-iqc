@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/social-preview.png" alt="LIS-IQC Banner" width="880" />
+
 # 🩺 LIS-IQC
 
 **Clinical Laboratory Internal Quality Control (IQC) System · Windows & Linux**
@@ -29,6 +31,29 @@
 **LIS-IQC** is a lightweight, self-contained **Internal Quality Control (IQC)** platform designed for hospital clinical laboratories running on **Windows Server** (and cross-platform development environments).
 
 Instead of relying on heavy middleware, external database clusters, or manual spreadsheets, LIS-IQC compiles the **Go backend**, **React + ECharts frontend**, and **SQLite WAL storage engine** into a single executable (`lis-iqc.exe`). Double-clicking one script installs it as a Windows Service, opens the firewall, schedules daily off-peak backups, and serves every workstation browser in the department.
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Levey-Jennings Multi-Level Charts</b><br/><br/>
+      <img src="docs/images/charts-lj.png" alt="Levey-Jennings Charts" />
+    </td>
+    <td width="50%" align="center">
+      <b>Monthly A4 Report &amp; Sigma OPSpecs</b><br/><br/>
+      <img src="docs/images/monthly-report.png" alt="Monthly Report" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>Workstation Operator + PIN Sign-In (Bilingual UI)</b><br/><br/>
+      <img src="docs/images/login.png" alt="Workstation Login" width="680" />
+    </td>
+  </tr>
+</table>
 
 ---
 

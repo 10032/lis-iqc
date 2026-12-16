@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/social-preview.png" alt="LIS-IQC Banner" width="880" />
+
 # 🩺 LIS-IQC
 
 **临床检验科室内质控（IQC）系统 · 支持 Windows 与 Linux 集中部署**
@@ -29,6 +31,29 @@
 **LIS-IQC** 是一款专为医院临床检验科打造的**轻量化、单文件零依赖室内质控（IQC）系统**，面向医院内网 **Windows Server** 集中部署，全科工作站通过浏览器即可协同使用。
 
 系统将 **Go 后端服务**、**React + ECharts 前端界面** 与 **SQLite WAL 单文件数据库引擎** 完整编译进单一可执行文件 `lis-iqc.exe`：无需额外安装数据库、Node.js 或运行环境，通过附带的 `服务器管理.bat` 即可一键注册 Windows 开机自启服务、放行防火墙端口并开启每日凌晨自动备份。
+
+---
+
+## 📸 实机界面预览
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>Levey-Jennings 双水平质控图</b><br/><br/>
+      <img src="docs/images/charts-lj.png" alt="Levey-Jennings 质控图" />
+    </td>
+    <td width="50%" align="center">
+      <b>月度评价报告与西格玛方法决策图</b><br/><br/>
+      <img src="docs/images/monthly-report.png" alt="月度评价报告" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <b>科室工作站选人 + PIN 登录（支持中英切换）</b><br/><br/>
+      <img src="docs/images/login.png" alt="工作站登录页" width="680" />
+    </td>
+  </tr>
+</table>
 
 ---
 
